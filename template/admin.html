@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Panel Sinau</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  :root{--primary:#15a34b}
+  .video-wrapper{padding-top:56.25%;position:relative}
+  .video-wrapper iframe{position:absolute;top:0;left:0;width:100%;height:100%}
+  .fade {animation: fadeIn .4s ease}
+  @keyframes fadeIn {from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6 grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+  <!-- Admin Form -->
+  <div class="bg-white shadow p-6 rounded-lg">
+    <h2 class="text-xl font-bold mb-4">Tambah Video Baru</h2>
+    <form id="video-form" class="space-y-4">
+      <div>
+        <label class="block text-sm font-medium">Mata Pelajaran</label>
+        <input type="text" id="subject" class="w-full border rounded px-3 py-2 text-sm" placeholder="Web Programming" />
+      </div>
+      <div>
+        <label class="block text-sm font-medium">Judul Video</label>
+        <input type="text" id="title" class="w-full border rounded px-3 py-2 text-sm" placeholder="Pengenalan HTML" />
+      </div>
+      <div>
+        <label class="block text-sm font-medium">Deskripsi</label>
+        <textarea id="desc" class="w-full border rounded px-3 py-2 text-sm" placeholder="Deskripsi singkat..."></textarea>
+      </div>
+      <div>
+        <label class="block text-sm font-medium">Link YouTube</label>
+        <input type="text" id="youtube" class="w-full border rounded px-3 py-2 text-sm" placeholder="https://youtube.com/watch?v=xxxx" />
+      </div>
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium">Nama Guru</label>
+          <input type="text" id="teacherName" class="w-full border rounded px-3 py-2 text-sm" placeholder="Pak Budi Santoso" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium">Foto Guru (URL)</label>
+          <input type="text" id="teacherAvatar" class="w-full border rounded px-3 py-2 text-sm" placeholder="https://i.pravatar.cc/100?img=1" />
+        </div>
+      </div>
+      <button type="submit" class="px-4 py-2 bg-green-600 text-white rounded">Simpan</button>
+    </form>
+  </div>
+
+  <!-- Preview Playlist & Video -->
+  <!-- Preview Playlist & Video -->
+<div class="bg-white shadow p-4 rounded-lg">
+  <h2 class="text-xl font-bold mb-4">Playlist Video</h2>
+  <div class="h-[60vh] overflow-auto space-y-3" id="playlist"></div>
+  <div class="mt-4" id="content-area"></div>
+</div>
+
+
+</div>
+
+<script>
+let subjects = [];
+let currentVideo = null;
+
+const form = document.getElementById('video-form');
+const playlistEl = document.getElementById('playlist');
+const contentArea = document.getElementById('content-area');
+
+function renderList() {
+  playlistEl.innerHTML = '';
+  subjects.forEach(subj=>{
+    const h = document.createElement('h4');
+    h.className = 'font-semibold text-gray-800 mt-2';
+    h.textContent = subj.name;
+    playlistEl.appendChild(h);
+
+    subj.videos.forEach((v,index)=>{
+      const div = document.createElement('div');
+      div.className = `w-full flex justify-between items-center px-3 py-2 rounded hover:bg-gray-100 ${currentVideo && currentVideo.id===v.id ? 'bg-green-50 border border-green-200' : ''}`;
+      
+      div.innerHTML = `
+        <div class="flex gap-3 items-center cursor-pointer">
+          <img src="https://img.youtube.com/vi/${v.id}/default.jpg" class="w-16 h-10 rounded object-cover" />
+          <div>
+            <div class="font-medium text-sm">${v.title}</div>
+            <div class="text-xs text-gray-500">${v.duration}</div>
+          </div>
+        </div>
+        <button class="px-2 py-1 bg-red-500 text-white text-xs rounded">Hapus</button>
+      `;
+
+      // klik untuk play video
+      div.querySelector('div').addEventListener('click', ()=> playVideo(v));
+
+      // klik untuk hapus video
+      div.querySelector('button').addEventListener('click', ()=>{
+        if(confirm('Hapus video ini?')){
+          subj.videos.splice(index,1);
+          if(currentVideo && currentVideo.id===v.id) currentVideo=null;
+          renderList();
+          renderContent();
+        }
+      });
+
+      playlistEl.appendChild(div);
+    });
+  });
+}
+
+function renderContent() {
+  if(!currentVideo){
+    contentArea.innerHTML='';
+    return;
+  }
+  contentArea.innerHTML = `
+    <div class="fade">
+      <div class="video-wrapper rounded-md overflow-hidden shadow">
+        <iframe src="https://www.youtube.com/embed/${currentVideo.id}?autoplay=1" frameborder="0" allowfullscreen></iframe>
+      </div>
+      <h3 class="font-bold mt-2">${currentVideo.title}</h3>
+      <p class="text-sm text-gray-600">${currentVideo.desc}</p>
+      <div class="flex items-center gap-2 mt-2">
+        <img src="${currentVideo.teacher.avatar}" class="w-8 h-8 rounded-full" />
+        <span class="text-sm">${currentVideo.teacher.name}</span>
+      </div>
+    </div>
+  `;
+}
+
+function playVideo(v){
+  currentVideo = v;
+  renderContent();
+  renderList();
+}
+
+form.addEventListener('submit', e=>{
+  e.preventDefault();
+  const subjectName = document.getElementById('subject').value.trim();
+  const title = document.getElementById('title').value.trim();
+  const desc = document.getElementById('desc').value.trim();
+  const youtube = document.getElementById('youtube').value.trim();
+  const teacherName = document.getElementById('teacherName').value.trim();
+  const teacherAvatar = document.getElementById('teacherAvatar').value.trim() || 'https://i.pravatar.cc/100';
+
+  if(!subjectName || !title || !youtube) return alert('Isi semua field wajib!');
+
+  let subj = subjects.find(s=>s.name===subjectName);
+  if(!subj){
+    subj = {name:subjectName, videos:[]};
+    subjects.push(subj);
+  }
+
+  const videoId = youtube.split('v=')[1] || youtube.split('/').pop();
+  subj.videos.push({
+    id:videoId,
+    title,
+    desc,
+    duration:'--:--',
+    likes:0,
+    comments:[],
+    liked:false,
+    teacher:{name:teacherName, avatar:teacherAvatar}
+  });
+
+  form.reset();
+  renderList();
+  playVideo(subj.videos[subj.videos.length-1]);
+});
+</script>
+
+</body>
+</html>

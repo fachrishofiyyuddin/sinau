@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sinau Skahida</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root{--primary:#15a34b}
+    .video-wrapper{padding-top:56.25%;position:relative}
+    .video-wrapper iframe{position:absolute;top:0;left:0;width:100%;height:100%}
+    .fade {animation: fadeIn .4s ease}
+    @keyframes fadeIn {from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)}}
+  </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+  <!-- Header -->
+  <header class="bg-white border-b">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <a href="#" class="flex items-center gap-3">
+          <img src="assets/images/icon/icon.png" alt="Logo Sinau" class="w-10 h-10 rounded-md object-cover" />
+          <span class="font-semibold text-lg">Sinau<span class="text-gray-500"> SMK NU Al Hidayah</span></span>
+        </a>
+        <div class="flex items-center gap-3">
+          <button class="hidden md:inline-flex px-3 py-2 border rounded text-sm">Masuk</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6">
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+      
+      <!-- Sidebar -->
+      <aside class="bg-white border rounded-lg overflow-hidden">
+        <div class="px-4 py-4 border-b">
+          <h3 class="font-semibold">Materi Kelas 10</h3>
+        </div>
+        <div class="px-3 py-3 h-[66vh] overflow-auto space-y-4" id="playlist"></div>
+      </aside>
+
+      <!-- Konten utama -->
+      <section class="lg:col-span-3">
+        <div class="bg-white border rounded-lg p-4 fade" id="content-area"></div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const subjects = [
+      {
+        name: "Web Programming",
+        videos: [
+          {
+            id:'dQw4w9WgXcQ',
+            title:'Pengenalan HTML',
+            desc:'Belajar struktur dasar HTML',
+            duration:'12:00',
+            likes:0,
+            comments:[],
+            liked:false,
+            teacher:{name:"Pak Budi Santoso", avatar:"https://i.pravatar.cc/100?img=1"}
+          },
+          {
+            id:'3JZ_D3ELwOQ',
+            title:'Dasar CSS',
+            desc:'Mengatur tampilan dengan CSS',
+            duration:'18:30',
+            likes:0,
+            comments:[],
+            liked:false,
+            teacher:{name:"Bu Siti Rahma", avatar:"https://i.pravatar.cc/100?img=2"}
+          },
+          {
+            id:'VbfpW0pbvaU',
+            title:'JavaScript Pertama',
+            desc:'Dasar interaktif dengan JavaScript',
+            duration:'20:10',
+            likes:0,
+            comments:[],
+            liked:false,
+            teacher:{name:"Pak Andi Pratama", avatar:"https://i.pravatar.cc/100?img=3"}
+          }
+        ]
+      },
+      {
+        name: "Artifisial Intelligence",
+        videos: [
+          {
+            id:'e-5obm1G_FY',
+            title:'Pengenalan AI',
+            desc:'Memahami konsep dasar AI',
+            duration:'15:00',
+            likes:0,
+            comments:[],
+            liked:false,
+            teacher:{name:"Bu Ratna Dewi", avatar:"https://i.pravatar.cc/100?img=4"}
+          },
+          {
+            id:'9bZkp7q19f0',
+            title:'Machine Learning Dasar',
+            desc:'Belajar supervised learning',
+            duration:'22:45',
+            likes:0,
+            comments:[],
+            liked:false,
+            teacher:{name:"Pak Joko Setiawan", avatar:"https://i.pravatar.cc/100?img=5"}
+          }
+        ]
+      }
+    ];
+
+    const playlistEl = document.getElementById('playlist');
+    const contentArea = document.getElementById('content-area');
+    let currentVideo = null;
+
+    function renderList(){
+      playlistEl.innerHTML = '';
+      subjects.forEach(subj=>{
+        const h = document.createElement('h4');
+        h.className = 'font-semibold text-gray-800 mt-2';
+        h.textContent = subj.name;
+        playlistEl.appendChild(h);
+
+        subj.videos.forEach(v=>{
+          const btn = document.createElement('button');
+          btn.className = `w-full text-left px-3 py-2 rounded flex gap-3 items-center transition hover:bg-gray-100 hover:scale-[1.02] ${currentVideo && currentVideo.id===v.id ? 'bg-green-50 border border-green-200' : ''}`;
+          btn.innerHTML = `
+            <img src="https://img.youtube.com/vi/${v.id}/default.jpg" class="w-16 h-10 rounded object-cover" />
+            <div>
+              <div class="font-medium text-sm">${v.title}</div>
+              <div class="text-xs text-gray-500">${v.duration}</div>
+            </div>`;
+          btn.addEventListener('click', ()=> playVideo(v));
+          playlistEl.appendChild(btn);
+        });
+      });
+    }
+
+    function renderContent(){
+      if(!currentVideo){
+        const latestSubject = subjects[subjects.length-1];
+        const latestVideo = latestSubject.videos[latestSubject.videos.length-1];
+        playVideo(latestVideo);
+        return;
+      }
+
+      contentArea.innerHTML = `
+        <div class="fade">
+          <div class="video-wrapper rounded-md overflow-hidden shadow">
+            <iframe src="https://www.youtube.com/embed/${currentVideo.id}?autoplay=1" frameborder="0" allowfullscreen></iframe>
+          </div>
+          <div class="mt-3">
+            <h2 class="font-bold text-2xl text-gray-800">${currentVideo.title}</h2>
+            <p class="text-sm text-gray-600 mt-2">${currentVideo.desc}</p>
+
+            <!-- Guru -->
+            <div class="flex items-center gap-3 mt-3">
+              <img src="${currentVideo.teacher.avatar}" class="w-10 h-10 rounded-full object-cover border" />
+              <span class="text-sm font-medium text-gray-700">Diajarkan oleh ${currentVideo.teacher.name}</span>
+            </div>
+          </div>
+
+          <!-- Like & Komentar -->
+          <div class="mt-6 border-t pt-4">
+            <div class="flex items-center justify-between">
+              <button id="like-btn" class="flex items-center gap-2 px-4 py-2 rounded border text-sm transition ${currentVideo.liked ? 'bg-green-100 text-green-700 border-green-300' : 'hover:bg-gray-100'}">
+                👍 <span id="like-count">${currentVideo.likes}</span> Suka
+              </button>
+            </div>
+
+            <div class="mt-5">
+              <h3 class="font-semibold text-lg mb-3">Diskusi & Komentar</h3>
+              <div id="comment-list" class="space-y-3"></div>
+              <div class="flex gap-2 mt-3">
+                <input id="comment-input" type="text" placeholder="Tulis komentar..." class="flex-1 border rounded px-3 py-2 text-sm" />
+                <button id="comment-btn" class="px-4 py-2 text-white rounded text-sm" style="background:var(--primary)">Kirim</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const likeBtn = document.getElementById('like-btn');
+      const likeCount = document.getElementById('like-count');
+      const commentList = document.getElementById('comment-list');
+      const commentInput = document.getElementById('comment-input');
+      const commentBtn = document.getElementById('comment-btn');
+
+      // 🔥 fix: update like tanpa renderContent()
+      likeBtn.addEventListener('click', ()=>{
+        if(currentVideo.liked){
+          currentVideo.likes--;
+        } else {
+          currentVideo.likes++;
+        }
+        currentVideo.liked = !currentVideo.liked;
+
+        likeCount.textContent = currentVideo.likes;
+        if(currentVideo.liked){
+          likeBtn.classList.add('bg-green-100','text-green-700','border-green-300');
+          likeBtn.classList.remove('hover:bg-gray-100');
+        } else {
+          likeBtn.classList.remove('bg-green-100','text-green-700','border-green-300');
+          likeBtn.classList.add('hover:bg-gray-100');
+        }
+      });
+
+      function renderComments(){
+        commentList.innerHTML = '';
+        if(currentVideo.comments.length === 0){
+          commentList.innerHTML = '<p class="text-sm text-gray-500">Belum ada komentar.</p>';
+        } else {
+          currentVideo.comments.slice().reverse().forEach(c=>{
+            const div = document.createElement('div');
+            div.className = 'flex gap-3 items-start';
+            div.innerHTML = `
+              <div class="w-8 h-8 rounded-full bg-gray-300 flex items-center justify-center text-xs">👤</div>
+              <div>
+                <p class="text-sm font-medium">${c.user}</p>
+                <p class="text-sm text-gray-700">${c.text}</p>
+              </div>`;
+            commentList.appendChild(div);
+          });
+        }
+      }
+
+      commentBtn.addEventListener('click', ()=>{
+        if(commentInput.value.trim() !== ''){
+          currentVideo.comments.push({user:"Anonim", text:commentInput.value.trim()});
+          renderComments();
+          commentInput.value = '';
+        }
+      });
+
+      renderComments();
+      renderList();
+    }
+
+    function playVideo(v){
+      currentVideo = v;
+      renderContent();
+    }
+
+    renderList();
+    renderContent();
+  </script>
+</body>
+</html>
